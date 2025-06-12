@@ -102,7 +102,7 @@ if __name__ == "__main__":
     
     username = sys.argv[1]
 
-    current_path = os.path.abspath('src\\util\\parser') + "\\"
+    current_path = os.path.abspath('src/util/parser') + "/"
     pdf_path = current_path +  username  + ".pdf"
 
     if not os.path.exists(pdf_path):
