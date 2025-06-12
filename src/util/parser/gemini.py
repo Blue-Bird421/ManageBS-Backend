@@ -42,13 +42,30 @@ def split_pdf_and_process(pdf_path, dirname):
         uploaded_file = client.files.upload(file=single_page_pdf)
         
         # Prepare prompt for Gemini
+        # prompt = '''Extract all transactions from this document. 
+        #             Return JSON with keys 'date', 'description', 'amount'. Use iso format for date (YYYY-MM-DD).
+        #             Make sure the sign of 'amount' is correct whether + or -.
+        #             Amounts should be formatted as per the EUR currency system, using two decimal places with a comma (,) as the decimal separator and a period (.) for thousand separators, e.g., '1.500,75 EUR'.
+        #             If there's a summary of all the transactions combined at the end of the document, ignore it.
+        #         '''
+        
+        # prompt  = '''Extract all transactions from this document. 
+        #             Return JSON with keys 'date', 'description', 'amount'.Read the date in the format of DD-MM-YYYY and output format as YYYY-MM-DD(ISO format).
+        #             Make sure the sign of 'amount' is correct whether + or -.
+        #             Amounts should be formatted as per the EUR currency system, using two decimal places with a comma (,) as the decimal separator and a period (.) for thousand separators, e.g., '1.500,75 EUR'.
+        #             If there's a summary of all the transactions combined at the end of the document, ignore it.
+        #             example output format- [{'date' : "YYYY-MM-DD", 'description' : "description", 'amount' : "x.xxx,xx"}]. where x is a numeric character.
+        #     '''
+
         prompt = '''Extract all transactions from this document. 
-                    Return JSON with keys 'date', 'description', 'amount'. Use iso format for date (YYYY-MM-DD).
-                    Make sure the sign of 'amount' is correct whether + or -.
+                    Return JSON with keys 'date', 'description', 'amount'. 
+                    The document uses DD-MM-YYYY format for transactions.
+                    'date'(in json) should be in YYYY-MM-DD format strictly(ISO format).
+                    Make sure the sign of 'amount' is correct whether + or -. Amount should be in string format.
                     Amounts should be formatted as per the EUR currency system, using two decimal places with a comma (,) as the decimal separator and a period (.) for thousand separators, e.g., '1.500,75 EUR'.
                     If there's a summary of all the transactions combined at the end of the document, ignore it.
                 '''
-        
+
         # Send the request to Gemini API
         response = client.models.generate_content(
             model="gemini-1.5-flash",
