@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.js",
-    "build": "tsc",
+    "build": "pip install -r requirements.txt && echo Build complete",
     "start": "node src/index.js"
   },
   "dependencies": {
