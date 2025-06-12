@@ -3,7 +3,7 @@ import json
 import os
 import re
 import sys  # Import sys for command-line arguments
-from google import genai
+from google.generativeai import genai
 from dotenv import load_dotenv  # Import dotenv
 import shutil  # Import shutil for directory removal
 
