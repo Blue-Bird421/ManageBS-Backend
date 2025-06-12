@@ -1,4 +1,4 @@
-import { supabase } from '../config/supabase';
+import { supabase } from '../config/supabase.js';
 import fs from 'fs';
 import path from 'path';
 import { spawn } from 'child_process';

@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { TransactionController } from '../controllers/TransactionController';
-import { authMiddleware } from '../middlewares/auth';
+import { TransactionController } from '../controllers/TransactionController.js';
+import { authMiddleware } from '../middlewares/auth.js';
 import multer from 'multer';
 
 const router = Router();

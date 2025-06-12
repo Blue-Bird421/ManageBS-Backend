@@ -1,5 +1,5 @@
-import { TransactionService } from '../services/TransactionService';
-import { supabase } from '../config/supabase';
+import { TransactionService } from '../services/TransactionService.js';
+import { supabase } from '../config/supabase.js';
 
 const transactionService = new TransactionService();
 
