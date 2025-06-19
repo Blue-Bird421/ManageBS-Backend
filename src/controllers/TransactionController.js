@@ -6,16 +6,17 @@ const transactionService = new TransactionService();
 export class TransactionController {
   async uploadStatement(req, res) {
     try {
-      console.log(req.file);
+      // console.log(req.file);
       const userId = req.body.userId;
       // const userId = "7e398ee8-760e-41df-9b95-73f3c3576c07";
 
-      if (!req.file) {
-        return res.status(400).json({ error: 'No file provided' });
-      }
+      // if (!req.file) {
+      //   return res.status(400).json({ error: 'No file provided' });
+      // }
 
-      const transactions = await transactionService.uploadStatement(userId, req.file);
-      res.status(200).json(transactions);
+      const transactions = await transactionService.uploadStatement(userId, req.body.fileName);
+      // res.status(200).json(transactions);
+      res.status(200).json({ message: 'Statement uploaded successfully'});
     } catch (error) {
       console.error(`Error in uploadStatement: ${error.message}`);
       res.status(500).json({ error: 'Failed to upload statement' });
