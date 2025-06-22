@@ -29,7 +29,7 @@ function runGeminiScript(userId) {
   });
 }
 
-async function testConnection() {
+async function testSupabaseConnection() {
   const { data, error } = await supabase.storage.listBuckets();
   if (error) {
     console.log('Supabase connection failed:', error);
@@ -44,9 +44,8 @@ export class TransactionService {
   async uploadStatement(userId, fileName) {
     // Define the file path
     const filePath = path.resolve('src/util/parser', `${userId}.pdf`);
-    console.log(fileName, userId);
 
-    await testConnection();
+    // await testSupabaseConnection();
 
     const { data, error } = await supabase.storage
       .from('statements')
