@@ -21,7 +21,10 @@ def extract_json(text):
     return None
 
 def split_pdf_and_process(pdf_path, dirname):
-    # Create the directory
+    # Delete directory if already exists
+    if os.path.exists(dirname):
+        shutil.rmtree(dirname)
+        print(f"Deleted existing directory: {dirname}")
     os.makedirs(dirname)
 
     doc = fitz.open(pdf_path)

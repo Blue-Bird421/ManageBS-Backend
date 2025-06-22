@@ -29,34 +29,79 @@ function runGeminiScript(userId) {
   });
 }
 
+async function testSupabaseConnection() {
+  const { data, error } = await supabase.storage.listBuckets();
+  if (error) {
+    console.log('Supabase connection failed:', error);
+  } else {
+    console.log('Supabase connection successful. Buckets:', data);
+  }
+}
+
+
 
 export class TransactionService {
-  async uploadStatement(userId, file) {
+  async uploadStatement(userId, fileName) {
     // Define the file path
     const filePath = path.resolve('src/util/parser', `${userId}.pdf`);
-    // console.log(`File path: ${filePath}`, userId);
-    
+
+    // await testSupabaseConnection();
+
+    const { data, error } = await supabase.storage
+      .from('statements')
+      .download(`${userId}/${fileName}`);
+    if (error) {
+      throw new Error('File not found in storage: ', error);
+    }
+    if (!data) {
+      throw new Error('No data returned from Supabase storage download.');
+    }
+
+    // Convert Blob to Buffer
+    const arrayBuffer = await data.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    // Write the downloaded file to filePath
+    fs.writeFileSync(filePath, buffer);
+    console.log(`File saved to ${filePath}`);
+
     try {
-      // Save the file to a temporary location
-      fs.writeFileSync(filePath, file.buffer);
-      console.log(`File saved to ${filePath}`);
-      
       // Run the Python script and get the result
       const scriptResponse = await runGeminiScript(userId);
       console.log(scriptResponse);
-      
+
       const json_file_path = path.resolve('src/util/parser', `${userId}.json`);
       const json_result = fs.readFileSync(json_file_path, 'utf8');
-      
+
       if (fs.existsSync(json_file_path)) {
         fs.unlinkSync(json_file_path);
         console.log(`Temporary file ${json_file_path} deleted.`);
       }
-      
-      return JSON.parse(json_result);
+
+      const statementData = JSON.parse(json_result);
+      const filteredData = statementData.filter(
+        (item) => item.date != null
+      );
+      const { error } = await supabase
+        .from('transactions')
+        .insert(
+          filteredData.map((item) => {
+            const numericAmount = parseFloat(item.amount.replace('.', ',').replace(',', '.'));
+            return {
+              user_id: userId, //idk why had to include this
+              date: item.date,
+              description: item.description,
+              amount: numericAmount
+            };
+          })
+        );
+      if (error) {
+        console.error('Error inserting transactions:', error);
+        throw error;
+      }
     } catch (error) {
       console.error(`Error in uploadStatement: ${error.message}`);
-      
+
       // Handle specific errors
       if (error.code === 'ENOENT') {
         throw new Error('Failed to save the file. Directory does not exist.');
