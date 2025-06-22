@@ -45,7 +45,7 @@ export class TransactionService {
     // Define the file path
     const filePath = path.resolve('src/util/parser', `${userId}.pdf`);
 
-    // await testSupabaseConnection();
+    await testSupabaseConnection();
 
     const { data, error } = await supabase.storage
       .from('statements')
