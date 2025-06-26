@@ -41,7 +41,7 @@ async function testSupabaseConnection() {
 
 
 export class TransactionService {
-  async uploadStatement(userId, fileName) {
+  async uploadStatement(fileName, userId, statementId) {
     // Define the file path
     const filePath = path.resolve('src/util/parser', `${userId}.pdf`);
 
@@ -82,22 +82,23 @@ export class TransactionService {
       const filteredData = statementData.filter(
         (item) => item.date != null
       );
-      const { error } = await supabase
+      const { error: insertError } = await supabase
         .from('transactions')
         .insert(
           filteredData.map((item) => {
             const numericAmount = parseFloat(item.amount.replace('.', ',').replace(',', '.'));
             return {
-              user_id: userId, //idk why had to include this
+              user_id: userId,
               date: item.date,
               description: item.description,
-              amount: numericAmount
+              amount: numericAmount,
+              statement_id: statementId
             };
           })
         );
-      if (error) {
-        console.error('Error inserting transactions:', error);
-        throw error;
+      if (insertError) {
+        console.error('Error inserting transactions:', insertError);
+        throw insertError;
       }
     } catch (error) {
       console.error(`Error in uploadStatement: ${error.message}`);
@@ -115,6 +116,16 @@ export class TransactionService {
       if (fs.existsSync(filePath)) {
         fs.unlinkSync(filePath);
         console.log(`Temporary file ${filePath} deleted.`);
+      }
+      
+      // Delete the file from Supabase storage
+      const { error: deleteError } = await supabase.storage
+        .from('statements')
+        .remove([`${userId}/${fileName}`]);
+      if (deleteError) {
+        console.error('Error deleting file from storage: ', deleteError);
+      } else {
+        console.log(`File ${fileName} deleted from storage.`);
       }
     }
   }
